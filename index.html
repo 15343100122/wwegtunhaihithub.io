@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>吞海 · 角色共鸣测试</title>
+<style>
+  :root{
+    --bg-deep:#040e18;
+    --bg-mid:#071a29;
+    --panel:rgba(11,32,48,.88);
+    --line:rgba(94,234,212,.18);
+    --teal:#5eead4;
+    --teal-dim:#2dd4bf;
+    --gold:#e8c98a;
+    --text:#e6f1f5;
+    --muted:#8ba7b6;
+    --serif:"Noto Serif SC","Songti SC","STSong","SimSun",serif;
+    --sans:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:var(--sans);
+    color:var(--text);
+    background:
+      radial-gradient(1100px 760px at 50% -12%,#164054 0%,#0a2437 42%,var(--bg-mid) 66%,var(--bg-deep) 100%);
+    min-height:100vh;
+    display:flex;align-items:center;justify-content:center;
+    padding:28px 18px;
+    overflow-x:hidden;
+    position:relative;
+  }
+  body::before,body::after{
+    content:"";position:fixed;border-radius:50%;filter:blur(90px);pointer-events:none;z-index:0;
+  }
+  body::before{width:420px;height:420px;background:rgba(45,212,191,.10);top:-140px;left:-120px;animation:drift 14s ease-in-out infinite alternate}
+  body::after{width:480px;height:480px;background:rgba(232,201,138,.07);bottom:-200px;right:-140px;animation:drift 18s ease-in-out infinite alternate-reverse}
+  @keyframes drift{from{transform:translate(0,0)}to{transform:translate(70px,50px)}}
+
+  .wrap{width:100%;max-width:720px;position:relative;z-index:1}
+
+  .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;gap:12px}
+  .brand{font-family:var(--serif);font-size:15px;letter-spacing:.32em;color:var(--gold);opacity:.9}
+  .brand span{color:var(--muted);letter-spacing:.16em;font-size:12px;margin-left:10px}
+  .depth{font-size:11px;letter-spacing:.22em;color:var(--muted);text-transform:uppercase}
+
+  .card{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:40px 38px;
+    box-shadow:0 30px 80px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.04);
+    backdrop-filter:blur(14px);
+    position:relative;overflow:hidden;
+  }
+  .card::before{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(135deg,rgba(94,234,212,.05),transparent 40%);
+  }
+  .card>*{position:relative;z-index:1}
+
+  /* ---------- intro ---------- */
+  .intro{text-align:center;padding:20px 0 10px}
+  .sigil{
+    width:96px;height:96px;margin:0 auto 26px;border-radius:50%;
+    border:1px solid rgba(94,234,212,.4);
+    display:flex;align-items:center;justify-content:center;
+    font-family:var(--serif);font-size:44px;color:var(--teal);
+    box-shadow:0 0 0 8px rgba(94,234,212,.04),0 0 50px rgba(94,234,212,.12);
+    position:relative;
+  }
+  .sigil::after{
+    content:"";position:absolute;inset:-12px;border-radius:50%;
+    border:1px dashed rgba(232,201,138,.22);animation:spin 30s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+  h1{font-family:var(--serif);font-size:38px;font-weight:600;letter-spacing:.14em;line-height:1.35}
+  h1 em{font-style:normal;color:var(--teal)}
+  .sub{margin:16px auto 0;max-width:480px;color:var(--muted);font-size:14px;line-height:1.95}
+  .meta{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:26px 0 32px}
+  .tag{font-size:11px;letter-spacing:.12em;padding:7px 14px;border:1px solid var(--line);border-radius:99px;color:var(--muted)}
+
+  .btn{
+    font-family:var(--sans);font-size:15px;letter-spacing:.18em;
+    padding:15px 46px;border-radius:99px;cursor:pointer;
+    border:1px solid var(--teal);color:#062028;background:linear-gradient(135deg,var(--teal),#7dd3c0);
+    font-weight:700;transition:.25s ease;box-shadow:0 10px 30px rgba(94,234,212,.18);
+  }
+  .btn:hover{transform:translateY(-2px);box-shadow:0 14px 38px rgba(94,234,212,.3)}
+  .btn.ghost{background:transparent;color:var(--teal);border-color:var(--line);box-shadow:none;font-weight:500}
+  .btn.ghost:hover{border-color:var(--teal);background:rgba(94,234,212,.06)}
+  .btn.sm{padding:12px 26px;font-size:13px}
+  .btn-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+
+  /* ---------- quiz ---------- */
+  .progress-shell{height:3px;background:rgba(255,255,255,.07);border-radius:3px;overflow:hidden;margin-bottom:26px}
+  .progress-bar{height:100%;width:0;background:linear-gradient(90deg,var(--teal-dim),var(--gold));transition:width .4s ease}
+  .qhead{display:flex;align-items:baseline;gap:12px;margin-bottom:8px}
+  .qnum{font-family:var(--serif);font-size:13px;letter-spacing:.2em;color:var(--teal)}
+  .qtotal{font-size:11px;color:var(--muted);letter-spacing:.12em}
+  .qtext{font-family:var(--serif);font-size:21px;line-height:1.7;margin:12px 0 26px;font-weight:500}
+  .hint{font-size:11px;color:var(--muted);margin-bottom:16px;letter-spacing:.08em}
+
+  .options{display:flex;flex-direction:column;gap:11px}
+  .opt{
+    display:flex;gap:15px;align-items:flex-start;
+    width:100%;text-align:left;cursor:pointer;
+    padding:16px 18px;border-radius:13px;
+    border:1px solid rgba(255,255,255,.09);
+    background:rgba(255,255,255,.025);
+    color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.7;
+    transition:.2s ease;
+  }
+  .opt:hover{border-color:rgba(94,234,212,.5);background:rgba(94,234,212,.06);transform:translateX(4px)}
+  .opt .key{
+    flex:0 0 27px;height:27px;border-radius:8px;
+    border:1px solid rgba(94,234,212,.3);color:var(--teal);
+    display:flex;align-items:center;justify-content:center;
+    font-size:12px;font-weight:700;margin-top:1px;
+  }
+  .opt.picked{border-color:var(--teal);background:rgba(94,234,212,.13);box-shadow:0 0 0 1px rgba(94,234,212,.2) inset}
+  .opt.dim{opacity:.35}
+
+  /* ---------- result ---------- */
+  .result{text-align:center;padding:6px 0}
+  .result .eyebrow{font-size:11px;letter-spacing:.34em;color:var(--muted);margin-bottom:22px}
+  .avatar{
+    width:112px;height:112px;margin:0 auto 20px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-family:var(--serif);font-size:50px;color:#061c23;
+    background:linear-gradient(145deg,var(--teal),var(--gold));
+    box-shadow:0 0 0 9px rgba(94,234,212,.06),0 18px 44px rgba(0,0,0,.4);
+  }
+  .rname{font-family:var(--serif);font-size:34px;letter-spacing:.12em;font-weight:600}
+  .rtitle{font-size:12px;letter-spacing:.26em;color:var(--gold);margin-top:10px}
+  .match{margin:22px auto 8px;font-size:13px;color:var(--muted);letter-spacing:.1em}
+  .match b{font-family:var(--serif);font-size:30px;color:var(--teal);margin-right:4px;font-weight:600}
+  .desc{
+    text-align:left;margin:24px 0 20px;padding:20px 22px;
+    border-left:2px solid var(--teal);
+    background:rgba(94,234,212,.045);border-radius:0 12px 12px 0;
+    font-size:14px;line-height:2;color:#cfe0e7;
+  }
+  .traits{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:18px}
+  .trait{font-size:11px;letter-spacing:.1em;padding:6px 13px;border-radius:99px;border:1px solid var(--line);color:var(--teal)}
+  .quote{font-family:var(--serif);font-size:14px;color:var(--gold);letter-spacing:.08em;margin-bottom:26px;line-height:1.9}
+  .others{border-top:1px solid rgba(255,255,255,.08);padding-top:18px;margin-bottom:26px}
+  .others .lbl{font-size:11px;letter-spacing:.2em;color:var(--muted);margin-bottom:12px}
+  .other-row{display:flex;align-items:center;justify-content:center;gap:10px;font-size:12px;color:#b9cdd6;margin:7px 0}
+  .other-row i{font-style:normal;color:var(--teal);min-width:58px;text-align:right}
+  .other-row span{display:inline-block;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--teal-dim),var(--gold));vertical-align:middle}
+
+  .foot{text-align:center;margin-top:18px;font-size:11px;color:rgba(139,167,182,.65);letter-spacing:.08em;line-height:1.9}
+  .toast{
+    position:fixed;left:50%;bottom:38px;transform:translate(-50%,20px);
+    background:rgba(8,30,44,.96);border:1px solid var(--teal);color:var(--teal);
+    padding:12px 24px;border-radius:99px;font-size:13px;opacity:0;pointer-events:none;
+    transition:.3s ease;z-index:99;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @media(max-width:560px){
+    .card{padding:28px 22px;border-radius:16px}
+    h1{font-size:29px}
+    .qtext{font-size:18px}
+    .opt{font-size:13px;padding:14px}
+    .topbar{padding:0 4px}
+    .brand span{display:none}
+    .rname{font-size:29px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">吞海 <span>TUN HAI · 角色共鸣测试</span></div>
+    <div class="depth">MARIANA TRENCH</div>
+  </div>
+  <div class="card" id="card"></div>
+  <div class="foot">题目与人物设定取自淮上《破云2吞海》 · 纯属粉丝娱乐，非官方测试</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const CHARS = {
+  wuyu:{name:'吴雩',mono:'雩',title:'深渊归来的画师',
+    desc:'你像吴雩一样，把最锋利的部分藏在最温和的外表下。十三年金三角卧底、代号"画师"，从十六楼一跃而下，背上纹着飞鸟。你习惯独自咽下所有伤，却总在关键时刻第一个站出来。表面"得过且过不想干活"，实则眼力、听力、记忆力远超常人。你不是不属于这个光明的世界，只是曾为守护它，在黑暗里待得太久。',
+    traits:['隐忍','敏锐','背负','团宠'],quote:'"浴乎沂，风乎舞雩，咏而归。"'},
+
+  bu:{name:'步重华',mono:'华',title:'学院派精英队长',
+    desc:'你是步重华——津海市南城分局刑侦支队长，精英、冷硬、眼里揉不得沙子。糙米饭煮南瓜，作息规律得像刻度尺，被王九龄私下叫"驴脸"。你对外人冷漠，对下属赏罚分明；嘴上不饶人，却会在火场里回头找人、为同伴挡刀。你用逻辑和法则丈量世界，也用最笨拙的方式守护你在意的人。',
+    traits:['精英','冷硬','嘴硬心软','养生'],quote:'"眼里揉不得沙子。"'},
+
+  yan:{name:'严峫',mono:'严',title:'建宁来的嘴贫队长',
+    desc:'你是严峫——建宁市刑侦支队队长，《破云》的老搭档友情客串。外形俊朗、性格外放、嘴贫幽默，刑侦能力顶尖，关键时刻沉稳强悍。你不端着，跟谁都能聊两句，热闹得像队里的火把；可一旦案子来了，你比谁都快进入状态。你信直觉，更信并肩作战的人。',
+    traits:['外放','幽默','热血','靠谱'],quote:'"山牙子到此一游。"'},
+
+  jiang:{name:'江停',mono:'停',title:'深渊边缘的智囊',
+    desc:'你是江停——冷静、克制、以推理为武器的缉毒警。身体孱弱，脑子却像精密的仪器，能在纷乱的线索里一眼看到最关键的那条逻辑链。你话不多，情绪更不外露，但每一步都踩在点上。你比谁都清楚黑暗有多深，所以格外珍惜并肩的光。',
+    traits:['冷静','推理','克制','布局'],quote:'"深渊之上，仍有人仰头看灯。"'},
+
+  qin:{name:'秦川',mono:'川',title:'八面玲珑的投机者',
+    desc:'你是秦川——贯穿两部、亦正亦邪的在逃通缉犯。智商极高，擅长伪装周旋，八面玲珑，没有固定立场，只为保全自己。说话风趣，笑意之下全是算计。你游走在各方势力之间，像一场永不下桌的牌局。别人看不透你——因为你从不亮底牌，连自己都不一定亮给谁看。',
+    traits:['八面玲珑','算计','风趣','无立场'],quote:'"我只站在还活着的那一边。"'},
+
+  meng:{name:'孟昭',mono:'昭',title:'刑侦队的母性之光',
+    desc:'你是孟昭——刑侦队唯一能出外勤的女刑警，后来的副支队长。做事不拖泥带水，推理逻辑缜密，追凶时总是冲在最前面。你也是个初中生妈妈，却从不因此要任何特权。危险来临时，你打出"注意隐蔽，原地待命"的手势，自己迎着歹徒上；中了对穿伤，倒下前仍要把追踪器丢进对方车里。',
+    traits:['坚韧','先行','照顾队友','母性之光'],quote:'"注意隐蔽，原地待命。"'},
+
+  wang:{name:'王九龄',mono:'龄',title:'技侦秃头大神',
+    desc:'你是王九龄——技侦主任，队里的技术分析大脑。话密、吐槽功力一流，尤其爱吐槽步重华那张"驴脸"。你信誓旦旦地否认"接触就秃头"的传说，却总在案发现场和屏幕之间连轴转。你不是最冲锋陷阵的那个，但没有你，所有线索都只是散落的碎片。',
+    traits:['技术','吐槽','靠谱','熬夜'],quote:'"驴脸？那是个误会。"'},
+
+  shark:{name:'鲨鱼',mono:'鲨',title:'马里亚纳海沟之主',
+    desc:'你是鲨鱼——暗网"马里亚纳海沟"的幕后主人，追求绝对自由的犯罪头目。你操控毒品交易、虚拟货币洗钱与生化计划，冷静、优雅、深不可测，把人命当作棋局里的变量。你不是为钱，而是为一种不受任何规则束缚的"自由"。深渊回望你时，你甚至会觉得亲切。',
+    traits:['深不可测','绝对自由','优雅','危险'],quote:'"海沟之下，没有光，也没有王。"'}
+};
+
+const QS = [
+  {q:'雨夜，河畔，十五岁的女孩倒在"骷髅"刀下。作为第一批赶到的人，你第一步会做什么？',o:[
+    ['bu','封锁现场、控制目击者，把每一处细节按时间线钉死，先让证据说话。'],
+    ['wuyu','表面跟着流程走，余光已经把凶手跳河的落点和逃逸路线全记下了。'],
+    ['yan','先蹲下来跟吓坏了的小混混聊两句，同时脑子里已经画出了凶手的逃跑路线。'],
+    ['jiang','盯着死者身上那个诡异符号沉默——这不是随机杀人，是放出来的烟雾弹。']]},
+  {q:'队里石头剪刀布，输的人去扛尸体。你输了。你的反应是？',o:[
+    ['wang','嘴上疯狂吐槽这不科学，手上已经把外套脱下来垫好了。'],
+    ['wuyu','默默叹口气，一声不吭跟着去，回来还顺手帮大家递水——用脚。'],
+    ['bu','一本正经提议"下次改用轮值表"，然后第一个执行。'],
+    ['yan','笑着认栽："这运气也是没谁了。"转头就把活儿揽了。']]},
+  {q:'深夜的刑侦队办公室，同事们都走光了。你通常？',o:[
+    ['bu','泡一杯枸杞，把今天的卷宗按时间线重新归档，顺便列出明天的计划。'],
+    ['wang','戴着耳机整理声纹，顺手在群里吐槽某位领导的"驴脸"。'],
+    ['wuyu','靠在椅背上闭眼，把白天见过的每张脸、每个动作在脑子里重放一遍。'],
+    ['meng','给加班的年轻人留盏灯，检查完所有门窗才最后一个锁门。']]},
+  {q:'新来的领导对你处处挑刺，眼里揉不得沙子。你会？',o:[
+    ['wuyu','低头"是是是"，心里已经把他的行事逻辑摸了个透。'],
+    ['yan','当面据理力争，三句话把他怼得没话说，活儿照样干得漂亮。'],
+    ['bu','拿证据和流程说话，直到他承认你的方案更严谨。'],
+    ['qin','笑眯眯地先摸清他的底线，再决定自己站哪一边。']]},
+  {q:'如果命运逼你在黑暗里潜伏十三年，不能解释、不能相认，你会？',o:[
+    ['wuyu','咬牙撑下去。有些事总要有人做，名字不重要，把人带回来才重要。'],
+    ['jiang','把每一天都当成一盘棋，用推理和耐心把局面一点点扳回来。'],
+    ['qin','签什么协议？先给自己留三条退路，落脚点永远不止一个。'],
+    ['shark','十三年？太久了。我要的不是潜伏，是掀翻整张桌子。']]},
+  {q:'火场里，你只能带一个人出去。你的选择是？',o:[
+    ['wuyu','那个一直没放弃你的人。哪怕抱着他从高处跃下，也要试一次。'],
+    ['bu','伤员。先把人送出去，再回头布控，这是我的责任。'],
+    ['yan','整个队。谁也别想落下，大不了一起从窗户翻出去。'],
+    ['meng','把伤员先推给队友，自己留下断后——倒下前也要把追踪器扔进对方车里。']]},
+  {q:'审讯室里，嫌疑人死不开口。你的打法是？',o:[
+    ['bu','把证据一条条摆出来，用逻辑一点点压缩他的心理空间。'],
+    ['yan','先跟他唠两句家常，等他放松警惕，一句话戳中破绽。'],
+    ['wuyu','不急，安静地坐在对面，让他自己去猜你到底知道多少。'],
+    ['jiang','从他自相矛盾的那半句话切进去，整条防线会自己塌。']]},
+  {q:'关于"生活"，你更认同哪一句？',o:[
+    ['bu','糙米饭煮南瓜，规律作息，身体是革命的本钱。'],
+    ['wang','别跟我谈养生，我这发量就是熬夜查案换来的勋章。'],
+    ['yan','该吃吃该喝喝，案子来了再说，人生苦短先乐呵。'],
+    ['shark','规则都是人定的。我要的，是不被任何东西定义。']]},
+  {q:'一笔来路不明的巨额赃款摆在面前，你第一个念头是？',o:[
+    ['meng','一分一厘都登记造册，谁也别想动它。'],
+    ['bu','冻结、溯源、顺藤摸瓜，钱本身就是最好的线索。'],
+    ['qin','先看看谁能出价更高——哦不，先看看谁会先灭口。'],
+    ['shark','钱只是工具。真正值钱的，是掌握它流向的那个位置。']]},
+  {q:'队友们给你的定位，更接近哪一个？',o:[
+    ['meng','队里的"妈"，谁受伤谁掉队，第一个发现的人总是我。'],
+    ['wang','后台的技术大脑，没有我，你们连线索都拼不起来。'],
+    ['yan','气氛组兼尖刀，哪里缺人我就顶哪里。'],
+    ['wuyu','那个最安静、却总在关键时刻出手的人。']]},
+  {q:'面对"马里亚纳海沟"这样深不见底的犯罪网，你的第一感觉是？',o:[
+    ['jiang','越深越要往下看。它再庞大，也有第一块砖。'],
+    ['bu','拆。一层一层拆，从最外层的交易链开始收网。'],
+    ['wuyu','我闻得到它的味道。深渊里待过的人，知道怎么找路。'],
+    ['shark','深海不欢迎光。而我们，本来就属于那里。']]},
+  {q:'受了伤，你的第一反应是？',o:[
+    ['wuyu','"没事。"然后把伤口藏起来，继续跟队。'],
+    ['yan','"小伤，别大惊小怪。"转头还能嘴硬两句。'],
+    ['meng','先确认队友都撤了，再考虑自己。'],
+    ['jiang','沉默地算了一下失血量，然后继续推断案子。']]},
+  {q:'一次行动失败，身份暴露，所有证据都指向你。你会？',o:[
+    ['wuyu','不辩解。把最后的力气留给下一场，清白总会回来。'],
+    ['jiang','在最短时间内找出内鬼，用一记反将把局面翻过来。'],
+    ['qin','连夜换身份、换城市，从头再来——我从不吊在一棵树上。'],
+    ['shark','暴露？那就把追捕我的人，也一起拖进这片海里。']]},
+  {q:'跨年夜，津海市的钟声快响了。你会在哪里？',o:[
+    ['bu','在家，养生茶已经泡好，明天还要出早操。'],
+    ['yan','哪儿热闹去哪儿，最好拉上全队一起。'],
+    ['meng','在值班室，给回不了家的孩子们留一锅热汤。'],
+    ['wang','在电脑前盯系统升级——顺便在群里发个红包。']]},
+  {q:'最后一道题。如果"自由"有价格，你愿意付多少？',o:[
+    ['shark','全部。自由本来就不该有价格。'],
+    ['qin','看行情。价格合适，我可以连立场一起卖。'],
+    ['wuyu','我已经付过了——用十三年，换所有人都能堂堂正正活在光里。'],
+    ['bu','自由不是想做什么就做什么，是知道什么该做，并且做到。']]}
+];
+
+const MAX = {};
+QS.forEach(q=>q.o.forEach(o=>MAX[o[0]]=(MAX[o[0]]||0)+1));
+
+let idx = 0, answers = [], locked = false;
+const card = document.getElementById('card');
+const toast = document.getElementById('toast');
+
+function say(msg){
+  toast.textContent = msg; toast.classList.add('show');
+  clearTimeout(say.t); say.t=setTimeout(()=>toast.classList.remove('show'),2000);
+}
+
+function intro(){
+  card.innerHTML = `
+    <div class="intro">
+      <div class="sigil">海</div>
+      <h1>你是《吞海》里的<br><em>哪一个角色</em>？</h1>
+      <p class="sub">雨夜的骷髅案、暗网深处的"马里亚纳海沟"、卧底十三年的画师……<br>十五道题，测出你与津海刑侦队谁最同频。</p>
+      <div class="meta"><span class="tag">15 道题</span><span class="tag">约 2 分钟</span><span class="tag">8 种结果</span></div>
+      <button class="btn" id="start">潜 入 深 海</button>
+    </div>`;
+  document.getElementById('start').onclick = ()=>{ idx=0; answers=[]; render(); };
+}
+
+function render(){
+  locked = false;
+  const q = QS[idx];
+  const pct = Math.round(idx/QS.length*100);
+  card.innerHTML = `
+    <div class="progress-shell"><div class="progress-bar" style="width:${pct}%"></div></div>
+    <div class="qhead"><span class="qnum">Q ${String(idx+1).padStart(2,'0')}</span><span class="qtotal">/ ${QS.length}</span></div>
+    <div class="qtext">${q.q}</div>
+    <div class="hint">凭第一直觉选择 · 可按数字键 1–4</div>
+    <div class="options">${q.o.map((o,i)=>`
+      <button class="opt" data-i="${i}"><span class="key">${'ABCD'[i]}</span><span>${o[1]}</span></button>`).join('')}</div>`;
+  card.querySelectorAll('.opt').forEach(b=>{
+    b.onclick = ()=>pick(Number(b.dataset.i));
+  });
+}
+
+function pick(i){
+  if(locked) return;
+  locked = true;
+  answers.push(QS[idx].o[i][0]);
+  card.querySelectorAll('.opt').forEach((b,j)=>{
+    b.classList.add(j===i?'picked':'dim');
+  });
+  setTimeout(()=>{ idx++; idx<QS.length ? render() : result(); }, 320);
+}
+
+function result(){
+  const score = {};
+  Object.keys(CHARS).forEach(k=>score[k]=0);
+  answers.forEach(k=>score[k]++);
+  const ranked = Object.keys(CHARS).sort((a,b)=>{
+    const d=(score[b]/MAX[b])-(score[a]/MAX[a]);
+    return d!==0 ? d : score[b]-score[a];
+  });
+  const top = ranked[0];
+  const c = CHARS[top];
+  const match = Math.min(99, Math.round(65+(score[top]/MAX[top])*35));
+  const others = ranked.slice(1,4);
+
+  card.innerHTML = `
+    <div class="result">
+      <div class="eyebrow">RESULTS · 你的共鸣角色</div>
+      <div class="avatar">${c.mono}</div>
+      <div class="rname">${c.name}</div>
+      <div class="rtitle">${c.title}</div>
+      <div class="match"><b>${match}%</b> 匹配度</div>
+      <div class="desc">${c.desc}</div>
+      <div class="traits">${c.traits.map(t=>`<span class="trait">${t}</span>`).join('')}</div>
+      <div class="quote">${c.quote}</div>
+      <div class="others">
+        <div class="lbl">其他角色的共鸣</div>
+        ${others.map(k=>`<div class="other-row"><i>${CHARS[k].name}</i><span style="width:${Math.round(20+score[k]/MAX[k]*80)}px"></span><em style="font-style:normal;color:var(--muted);margin-left:4px">${Math.round(score[k]/MAX[k]*100)}%</em></div>`).join('')}
+      </div>
+      <div class="btn-row">
+        <button class="btn sm" id="again">再 测 一 次</button>
+        <button class="btn ghost sm" id="share">复 制 结 果</button>
+      </div>
+    </div>`;
+  document.getElementById('again').onclick = ()=>{ idx=0; answers=[]; render(); };
+  document.getElementById('share').onclick = ()=>{
+    const text = `测出我是《吞海》里的【${c.name}】· ${c.title}（${match}% 匹配）\n${c.traits.join(' · ')}\n${c.quote}\n——来测测你是谁？`;
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(()=>say('结果已复制，去分享吧')).catch(()=>say('复制失败，请手动选择文本'));
+    } else {
+      const ta=document.createElement('textarea'); ta.value=text; document.body.appendChild(ta); ta.select();
+      try{document.execCommand('copy');say('结果已复制，去分享吧')}catch(e){say('复制失败，请手动选择文本')}
+      document.body.removeChild(ta);
+    }
+  };
+}
+
+document.addEventListener('keydown',e=>{
+  if(idx<QS.length && !locked && /^[1-4]$/.test(e.key)) pick(Number(e.key)-1);
+  if((e.key==='Enter'||e.key===' ') && document.getElementById('start')) document.getElementById('start').click();
+});
+
+intro();
+</script>
+</body>
+</html>
